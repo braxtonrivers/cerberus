@@ -150,6 +150,7 @@ class BBAndroidGame extends BBGame implements GLSurfaceView.Renderer,SensorEvent
 				_getY=cls.getMethod( "getY",intClass );
 				_useMulti=true;
 			}catch( Exception ex ){
+				Log.d( "[Cerberus]","Multi-touch not available: "+ex.getMessage() );
 			}
 			
 			if( CerberusConfig.ANDROID_GAMEPAD_ENABLED.equals( "1" ) ){
@@ -161,6 +162,7 @@ class BBAndroidGame extends BBGame implements GLSurfaceView.Renderer,SensorEvent
 					_getAxisValue=cls.getMethod( "getAxisValue",intClass );
 					_useGamepad=true;
 				}catch( Exception ex ){
+					Log.d( "[Cerberus]","Gamepad input not available: "+ex.getMessage() );
 				}
 			}
 		}
@@ -353,6 +355,7 @@ class BBAndroidGame extends BBGame implements GLSurfaceView.Renderer,SensorEvent
 					}
 				}
 			}catch( Exception ex ){
+			System.err.println( "[Cerberus] Error handling multi-touch event: "+ex.getMessage() );
 			}
 	
 			return true;
@@ -381,6 +384,7 @@ class BBAndroidGame extends BBGame implements GLSurfaceView.Renderer,SensorEvent
 				return true;
 				
 			}catch( Exception ex ){
+				System.err.println( "[Cerberus] Error handling gamepad event: "+ex.getMessage() );
 			}
 
 			return false;
@@ -479,6 +483,7 @@ class BBAndroidGame extends BBGame implements GLSurfaceView.Renderer,SensorEvent
 		try{
 			return _activity.getAssets().open( PathToAssetPath( path ) );
 		}catch( IOException ex ){
+			System.err.println( "[Cerberus] Error opening asset stream '"+path+"': "+ex.getMessage() );
 		}
 		return null;
 	}
@@ -517,6 +522,7 @@ class BBAndroidGame extends BBGame implements GLSurfaceView.Renderer,SensorEvent
 			
 			return bitmap;
 		}catch( IOException e ){
+			System.err.println( "[Cerberus] Error loading bitmap '"+path+"': "+e.getMessage() );
 		}
 		return null;
 	}
@@ -529,6 +535,7 @@ class BBAndroidGame extends BBGame implements GLSurfaceView.Renderer,SensorEvent
 				return pool.load( PathToFilePath( path ),1 );
 			}
 		}catch( IOException ex ){
+			System.err.println( "[Cerberus] Error loading sound '"+path+"': "+ex.getMessage() );
 		}
 		return 0;
 	}
@@ -551,6 +558,7 @@ class BBAndroidGame extends BBGame implements GLSurfaceView.Renderer,SensorEvent
 			return mp;
 			
 		}catch( IOException ex ){
+			System.err.println( "[Cerberus] Error opening media '"+path+"': "+ex.getMessage() );
 		}
 		return null;
 	}
@@ -611,6 +619,7 @@ class BBAndroidGame extends BBGame implements GLSurfaceView.Renderer,SensorEvent
 				args[0]=Integer.valueOf( 2 );
 				setVersion.invoke( _view,args );
 			}catch( Exception ex ){
+				System.err.println( "[Cerberus] Error setting EGL context version: "+ex.getMessage() );
 			}
 		}
 		

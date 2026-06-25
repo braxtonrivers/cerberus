@@ -203,6 +203,7 @@ abstract class BBGame{
 		try{
 			return new RandomAccessFile( PathToFilePath( path ),mode );
 		}catch( IOException ex ){
+			bb_std_lang.print( "Error opening file '"+path+"': "+ex.getMessage() );
 		}
 		return null;
 	}
@@ -216,6 +217,7 @@ abstract class BBGame{
 			}
 			return new FileInputStream( PathToFilePath( path ) );
 		}catch( IOException ex ){
+			bb_std_lang.print( "Error opening input stream '"+path+"': "+ex.getMessage() );
 		}
 		return null;
 	}
@@ -237,6 +239,7 @@ abstract class BBGame{
 			return out.toByteArray();
 			
 		}catch( IOException e ){
+			bb_std_lang.print( "Error loading data '"+path+"': "+e.getMessage() );
 		}
 		return null;
 	}

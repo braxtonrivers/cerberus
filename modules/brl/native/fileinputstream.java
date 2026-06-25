@@ -28,6 +28,7 @@ class BBFileInputStream extends BBStream{
 		try{
 			_stream.close();
 		}catch( IOException ex ){
+			System.err.println( "[Cerberus] Error closing input stream: "+ex.getMessage() );
 		}
 		_stream=null;
 		_position=0;
@@ -62,6 +63,7 @@ class BBFileInputStream extends BBStream{
 				return n;
 			}
 		}catch( IOException ex ){
+			System.err.println( "[Cerberus] Error reading from input stream: "+ex.getMessage() );
 		}
 		return 0;
 	}
