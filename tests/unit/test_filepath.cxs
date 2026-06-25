@@ -1,0 +1,85 @@
+Strict
+
+Import brl.filepath
+
+Global testsPassed:Int = 0
+Global testsFailed:Int = 0
+
+Function AssertEqualsStr:Void(expected:String, actual:String, testName:String)
+    If expected = actual
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName + " (expected '" + expected + "', got '" + actual + "')"
+    Endif
+End
+
+Function TestStripDir:Void()
+    Print "Testing StripDir..."
+    AssertEqualsStr("file.txt", StripDir("/path/to/file.txt"), "StripDir('/path/to/file.txt')")
+    AssertEqualsStr("file.txt", StripDir("file.txt"), "StripDir('file.txt') no dir")
+    AssertEqualsStr("file.txt", StripDir("/file.txt"), "StripDir('/file.txt') root")
+    AssertEqualsStr("file.txt", StripDir("path/file.txt"), "StripDir('path/file.txt') relative")
+    AssertEqualsStr("", StripDir("/path/to/"), "StripDir('/path/to/') trailing slash")
+End
+
+Function TestExtractDir:Void()
+    Print "Testing ExtractDir..."
+    AssertEqualsStr("/path/to", ExtractDir("/path/to/file.txt"), "ExtractDir('/path/to/file.txt')")
+    AssertEqualsStr("", ExtractDir("file.txt"), "ExtractDir('file.txt') no dir")
+    AssertEqualsStr("", ExtractDir("/file.txt"), "ExtractDir('/file.txt') root")
+    AssertEqualsStr("path", ExtractDir("path/file.txt"), "ExtractDir('path/file.txt') relative")
+End
+
+Function TestStripExt:Void()
+    Print "Testing StripExt..."
+    AssertEqualsStr("/path/to/file", StripExt("/path/to/file.txt"), "StripExt('/path/to/file.txt')")
+    AssertEqualsStr("file", StripExt("file.txt"), "StripExt('file.txt')")
+    AssertEqualsStr("file", StripExt("file."), "StripExt('file.') trailing dot")
+    AssertEqualsStr("noext", StripExt("noext"), "StripExt('noext') no extension")
+    AssertEqualsStr("/path/to/file.name", StripExt("/path/to/file.name.txt"), "StripExt with multiple dots")
+End
+
+Function TestExtractExt:Void()
+    Print "Testing ExtractExt..."
+    AssertEqualsStr("txt", ExtractExt("/path/to/file.txt"), "ExtractExt('/path/to/file.txt')")
+    AssertEqualsStr("cxs", ExtractExt("main.cxs"), "ExtractExt('main.cxs')")
+    AssertEqualsStr("", ExtractExt("noext"), "ExtractExt('noext') no extension")
+    AssertEqualsStr("", ExtractExt("/path/to/noext"), "ExtractExt no ext with path")
+    AssertEqualsStr("txt", ExtractExt("file.name.txt"), "ExtractExt with multiple dots")
+End
+
+Function TestStripAll:Void()
+    Print "Testing StripAll..."
+    AssertEqualsStr("file", StripAll("/path/to/file.txt"), "StripAll('/path/to/file.txt')")
+    AssertEqualsStr("file", StripAll("file.txt"), "StripAll('file.txt')")
+    AssertEqualsStr("noext", StripAll("noext"), "StripAll('noext')")
+    AssertEqualsStr("noext", StripAll("/path/noext"), "StripAll('/path/noext')")
+End
+
+Function TestBackslashPaths:Void()
+    Print "Testing backslash paths..."
+    AssertEqualsStr("file.txt", StripDir("path\file.txt"), "StripDir with backslash")
+    AssertEqualsStr("path", ExtractDir("path\file.txt"), "ExtractDir with backslash")
+End
+
+Function Main:Int()
+    Print "===== FilePath Module Unit Tests ====="
+    Print ""
+    
+    TestStripDir()
+    TestExtractDir()
+    TestStripExt()
+    TestExtractExt()
+    TestStripAll()
+    TestBackslashPaths()
+    
+    Print ""
+    Print "===== Results ====="
+    Print "Passed: " + testsPassed
+    Print "Failed: " + testsFailed
+    Print "Total:  " + (testsPassed + testsFailed)
+    
+    If testsFailed > 0 Then Return 1
+    Return 0
+End

@@ -1,0 +1,231 @@
+Strict
+
+Import cerberus.map
+
+Global testsPassed:Int = 0
+Global testsFailed:Int = 0
+
+Function AssertEquals:Void(expected:Int, actual:Int, testName:String)
+    If expected = actual
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName + " (expected " + expected + ", got " + actual + ")"
+    Endif
+End
+
+Function AssertEqualsStr:Void(expected:String, actual:String, testName:String)
+    If expected = actual
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName + " (expected '" + expected + "', got '" + actual + "')"
+    Endif
+End
+
+Function AssertTrue:Void(value:Bool, testName:String)
+    If value
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName
+    Endif
+End
+
+Function AssertFalse:Void(value:Bool, testName:String)
+    If Not value
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName
+    Endif
+End
+
+Function TestIntMapBasic:Void()
+    Print "Testing IntMap basic operations..."
+    Local m:= New IntMap<String>()
+    AssertTrue(m.IsEmpty(), "New map IsEmpty = True")
+    AssertEquals(0, m.Count(), "New map Count = 0")
+    
+    m.Set(1, "one")
+    m.Set(2, "two")
+    m.Set(3, "three")
+    
+    AssertFalse(m.IsEmpty(), "After adds, IsEmpty = False")
+    AssertEquals(3, m.Count(), "After adds, Count = 3")
+End
+
+Function TestIntMapGetSet:Void()
+    Print "Testing IntMap Get/Set..."
+    Local m:= New IntMap<String>()
+    m.Set(10, "ten")
+    m.Set(20, "twenty")
+    m.Set(30, "thirty")
+    
+    AssertEqualsStr("ten", m.Get(10), "Get(10) = 'ten'")
+    AssertEqualsStr("twenty", m.Get(20), "Get(20) = 'twenty'")
+    AssertEqualsStr("thirty", m.Get(30), "Get(30) = 'thirty'")
+    AssertEqualsStr("", m.Get(99), "Get(99) = '' (default)")
+End
+
+Function TestIntMapContains:Void()
+    Print "Testing IntMap Contains..."
+    Local m:= New IntMap<String>()
+    m.Set(1, "one")
+    m.Set(2, "two")
+    
+    AssertTrue(m.Contains(1), "Contains(1) = True")
+    AssertTrue(m.Contains(2), "Contains(2) = True")
+    AssertFalse(m.Contains(3), "Contains(3) = False")
+End
+
+Function TestIntMapUpdate:Void()
+    Print "Testing IntMap Update..."
+    Local m:= New IntMap<String>()
+    m.Set(1, "one")
+    m.Set(1, "ONE")
+    AssertEqualsStr("ONE", m.Get(1), "After Set same key, Get(1) = 'ONE'")
+    AssertEquals(1, m.Count(), "Count still = 1 after update")
+End
+
+Function TestIntMapRemove:Void()
+    Print "Testing IntMap Remove..."
+    Local m:= New IntMap<String>()
+    m.Set(1, "one")
+    m.Set(2, "two")
+    m.Set(3, "three")
+    
+    m.Remove(2)
+    AssertEquals(2, m.Count(), "After Remove(2), Count = 2")
+    AssertFalse(m.Contains(2), "Contains(2) = False after remove")
+    AssertTrue(m.Contains(1), "Contains(1) still True")
+    AssertTrue(m.Contains(3), "Contains(3) still True")
+End
+
+Function TestIntMapClear:Void()
+    Print "Testing IntMap Clear..."
+    Local m:= New IntMap<String>()
+    m.Set(1, "one")
+    m.Set(2, "two")
+    m.Clear()
+    AssertEquals(0, m.Count(), "After Clear, Count = 0")
+    AssertTrue(m.IsEmpty(), "After Clear, IsEmpty = True")
+    AssertFalse(m.Contains(1), "Contains(1) = False after clear")
+End
+
+Function TestStringMapBasic:Void()
+    Print "Testing StringMap basic operations..."
+    Local m:= New StringMap<Int>()
+    m.Set("alpha", 1)
+    m.Set("beta", 2)
+    m.Set("gamma", 3)
+    
+    AssertEquals(3, m.Count(), "StringMap Count = 3")
+    AssertEquals(1, m.Get("alpha"), "Get('alpha') = 1")
+    AssertEquals(2, m.Get("beta"), "Get('beta') = 2")
+    AssertEquals(3, m.Get("gamma"), "Get('gamma') = 3")
+End
+
+Function TestStringMapContains:Void()
+    Print "Testing StringMap Contains..."
+    Local m:= New StringMap<Int>()
+    m.Set("hello", 42)
+    AssertTrue(m.Contains("hello"), "Contains('hello') = True")
+    AssertFalse(m.Contains("world"), "Contains('world') = False")
+End
+
+Function TestStringMapRemove:Void()
+    Print "Testing StringMap Remove..."
+    Local m:= New StringMap<Int>()
+    m.Set("a", 1)
+    m.Set("b", 2)
+    m.Set("c", 3)
+    m.Remove("b")
+    AssertEquals(2, m.Count(), "After Remove('b'), Count = 2")
+    AssertFalse(m.Contains("b"), "Contains('b') = False")
+    AssertTrue(m.Contains("a"), "Contains('a') = True")
+    AssertTrue(m.Contains("c"), "Contains('c') = True")
+End
+
+Function TestFloatMapBasic:Void()
+    Print "Testing FloatMap basic operations..."
+    Local m:= New FloatMap<String>()
+    m.Set(1.5, "one-half")
+    m.Set(2.5, "two-half")
+    m.Set(3.5, "three-half")
+    
+    AssertEquals(3, m.Count(), "FloatMap Count = 3")
+    AssertEqualsStr("one-half", m.Get(1.5), "Get(1.5) = 'one-half'")
+    AssertEqualsStr("two-half", m.Get(2.5), "Get(2.5) = 'two-half'")
+    AssertEqualsStr("three-half", m.Get(3.5), "Get(3.5) = 'three-half'")
+End
+
+Function TestMapAdd:Void()
+    Print "Testing Map Add (no overwrite)..."
+    Local m:= New IntMap<String>()
+    Local r1:= m.Add(1, "one")
+    Local r2:= m.Add(1, "ONE")
+    AssertTrue(r1, "First Add returns True")
+    AssertFalse(r2, "Second Add with same key returns False")
+    AssertEqualsStr("one", m.Get(1), "Value unchanged after failed Add")
+End
+
+Function TestMapUpdateMethod:Void()
+    Print "Testing Map Update method..."
+    Local m:= New IntMap<String>()
+    Local r1:= m.Update(1, "one")
+    AssertFalse(r1, "Update non-existent key returns False")
+    
+    m.Set(1, "one")
+    Local r2:= m.Update(1, "ONE")
+    AssertTrue(r2, "Update existing key returns True")
+    AssertEqualsStr("ONE", m.Get(1), "Value updated after Update")
+End
+
+Function TestMapManyKeys:Void()
+    Print "Testing Map with many keys..."
+    Local m:= New IntMap<Int>()
+    For Local i:= 0 Until 100
+        m.Set(i, i * i)
+    Next
+    AssertEquals(100, m.Count(), "After 100 inserts, Count = 100")
+    
+    AssertEquals(0, m.Get(0), "Get(0) = 0")
+    AssertEquals(49, m.Get(7), "Get(7) = 49")
+    AssertEquals(9801, m.Get(99), "Get(99) = 9801")
+    
+    For Local i:= 0 Until 50
+        m.Remove(i)
+    Next
+    AssertEquals(50, m.Count(), "After removing 50 keys, Count = 50")
+    AssertFalse(m.Contains(0), "Contains(0) = False")
+    AssertTrue(m.Contains(50), "Contains(50) = True")
+End
+
+Function Main:Int()
+    Print "===== Map Module Unit Tests ====="
+    Print ""
+    
+    TestIntMapBasic()
+    TestIntMapGetSet()
+    TestIntMapContains()
+    TestIntMapUpdate()
+    TestIntMapRemove()
+    TestIntMapClear()
+    TestStringMapBasic()
+    TestStringMapContains()
+    TestStringMapRemove()
+    TestFloatMapBasic()
+    TestMapAdd()
+    TestMapUpdateMethod()
+    TestMapManyKeys()
+    
+    Print ""
+    Print "===== Results ====="
+    Print "Passed: " + testsPassed
+    Print "Failed: " + testsFailed
+    Print "Total:  " + (testsPassed + testsFailed)
+    
+    If testsFailed > 0 Then Return 1
+    Return 0
+End

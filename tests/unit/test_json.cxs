@@ -1,0 +1,238 @@
+Strict
+
+Import brl.json
+
+Global testsPassed:Int = 0
+Global testsFailed:Int = 0
+
+Function AssertEquals:Void(expected:Int, actual:Int, testName:String)
+    If expected = actual
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName + " (expected " + expected + ", got " + actual + ")"
+    Endif
+End
+
+Function AssertEqualsFloat:Void(expected:Float, actual:Float, testName:String, tolerance:Float=0.0001)
+    If Abs(expected - actual) <= tolerance
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName + " (expected " + expected + ", got " + actual + ")"
+    Endif
+End
+
+Function AssertEqualsStr:Void(expected:String, actual:String, testName:String)
+    If expected = actual
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName + " (expected '" + expected + "', got '" + actual + "')"
+    Endif
+End
+
+Function AssertTrue:Void(value:Bool, testName:String)
+    If value
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName
+    Endif
+End
+
+Function AssertFalse:Void(value:Bool, testName:String)
+    If Not value
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName
+    Endif
+End
+
+Function Abs:Float(x:Float)
+    If x >= 0 Return x
+    Return -x
+End
+
+Function TestJsonNull:Void()
+    Print "Testing JsonNull..."
+    Local n:= JsonNull.Instance()
+    AssertEquals(JsonValue.NULLTYPE, n.Type, "JsonNull type = NULLTYPE")
+    AssertEqualsStr("null", n.ToJson(), "JsonNull ToJson = 'null'")
+End
+
+Function TestJsonBool:Void()
+    Print "Testing JsonBool..."
+    Local t:= New JsonBool(True)
+    Local f:= New JsonBool(False)
+    AssertEquals(JsonValue.BOOLTYPE, t.Type, "JsonBool type = BOOLTYPE")
+    AssertTrue(t.BoolValue(), "JsonBool(True) BoolValue = True")
+    AssertFalse(f.BoolValue(), "JsonBool(False) BoolValue = False")
+    AssertEqualsStr("true", t.ToJson(), "JsonBool(True) ToJson = 'true'")
+    AssertEqualsStr("false", f.ToJson(), "JsonBool(False) ToJson = 'false'")
+End
+
+Function TestJsonNumber:Void()
+    Print "Testing JsonNumber..."
+    Local n1:= New JsonNumber(42)
+    Local n2:= New JsonNumber(3.14)
+    AssertEquals(JsonValue.NUMBERTYPE, n1.Type, "JsonNumber type = NUMBERTYPE")
+    AssertEquals(42, n1.IntValue(), "JsonNumber(42) IntValue = 42")
+    AssertEqualsFloat(3.14, n2.FloatValue(), "JsonNumber(3.14) FloatValue = 3.14", 0.01)
+End
+
+Function TestJsonString:Void()
+    Print "Testing JsonString..."
+    Local s:= New JsonString("hello world")
+    AssertEquals(JsonValue.STRINGTYPE, s.Type, "JsonString type = STRINGTYPE")
+    AssertEqualsStr("hello world", s.StringValue(), "StringValue = 'hello world'")
+End
+
+Function TestJsonObject:Void()
+    Print "Testing JsonObject..."
+    Local obj:= New JsonObject()
+    AssertEquals(JsonValue.OBJECTTYPE, obj.Type, "JsonObject type = OBJECTTYPE")
+    
+    obj.SetString("name", "Cerberus")
+    obj.SetInt("version", 2)
+    obj.SetFloat("pi", 3.14)
+    obj.SetBool("active", True)
+    
+    AssertEqualsStr("Cerberus", obj.GetString("name"), "GetString('name') = 'Cerberus'")
+    AssertEquals(2, obj.GetInt("version"), "GetInt('version') = 2")
+    AssertEqualsFloat(3.14, obj.GetFloat("pi"), "GetFloat('pi') = 3.14", 0.01)
+    AssertTrue(obj.GetBool("active"), "GetBool('active') = True")
+End
+
+Function TestJsonObjectContains:Void()
+    Print "Testing JsonObject Contains..."
+    Local obj:= New JsonObject()
+    obj.SetString("key1", "value1")
+    
+    AssertTrue(obj.Contains("key1"), "Contains('key1') = True")
+    AssertFalse(obj.Contains("key2"), "Contains('key2') = False")
+End
+
+Function TestJsonObjectDefaults:Void()
+    Print "Testing JsonObject defaults..."
+    Local obj:= New JsonObject()
+    
+    AssertEqualsStr("default", obj.GetString("missing", "default"), "GetString missing returns default")
+    AssertEquals(99, obj.GetInt("missing", 99), "GetInt missing returns default")
+    AssertEqualsFloat(1.5, obj.GetFloat("missing", 1.5), "GetFloat missing returns default", 0.01)
+    AssertFalse(obj.GetBool("missing", False), "GetBool missing returns default")
+End
+
+Function TestJsonArray:Void()
+    Print "Testing JsonArray..."
+    Local arr:= New JsonArray(3)
+    AssertEquals(JsonValue.ARRAYTYPE, arr.Type, "JsonArray type = ARRAYTYPE")
+    AssertEquals(3, arr.Length, "JsonArray length = 3")
+    
+    arr.SetInt(0, 10)
+    arr.SetInt(1, 20)
+    arr.SetInt(2, 30)
+    
+    AssertEquals(10, arr.Get(0).IntValue(), "arr[0] = 10")
+    AssertEquals(20, arr.Get(1).IntValue(), "arr[1] = 20")
+    AssertEquals(30, arr.Get(2).IntValue(), "arr[2] = 30")
+End
+
+Function TestJsonArrayMixed:Void()
+    Print "Testing JsonArray mixed types..."
+    Local arr:= New JsonArray(4)
+    arr.SetString(0, "hello")
+    arr.SetInt(1, 42)
+    arr.SetBool(2, True)
+    arr.SetFloat(3, 2.5)
+    
+    AssertEqualsStr("hello", arr.Get(0).StringValue(), "arr[0] string = 'hello'")
+    AssertEquals(42, arr.Get(1).IntValue(), "arr[1] int = 42")
+    AssertTrue(arr.Get(2).BoolValue(), "arr[2] bool = True")
+    AssertEqualsFloat(2.5, arr.Get(3).FloatValue(), "arr[3] float = 2.5", 0.01)
+End
+
+Function TestJsonParse:Void()
+    Print "Testing JSON parsing..."
+    Local json:String = "{~qname~q:~qtest~q,~qvalue~q:42}"
+    Local obj:= New JsonObject(json)
+    
+    AssertEqualsStr("test", obj.GetString("name"), "Parsed name = 'test'")
+    AssertEquals(42, obj.GetInt("value"), "Parsed value = 42")
+End
+
+Function TestJsonParseNested:Void()
+    Print "Testing JSON nested parsing..."
+    Local json:String = "{~qouter~q:{~qinner~q:~qhello~q}}"
+    Local obj:= New JsonObject(json)
+    
+    Local inner:= JsonObject(obj.Get("outer"))
+    AssertTrue(inner <> Null, "Nested object is not null")
+    AssertEqualsStr("hello", inner.GetString("inner"), "Nested value = 'hello'")
+End
+
+Function TestJsonParseArray:Void()
+    Print "Testing JSON array parsing..."
+    Local json:String = "{~qnums~q:[1,2,3]}"
+    Local obj:= New JsonObject(json)
+    
+    Local arr:= JsonArray(obj.Get("nums"))
+    AssertTrue(arr <> Null, "Array is not null")
+    AssertEquals(3, arr.Length, "Array length = 3")
+    AssertEquals(1, arr.Get(0).IntValue(), "arr[0] = 1")
+    AssertEquals(2, arr.Get(1).IntValue(), "arr[1] = 2")
+    AssertEquals(3, arr.Get(2).IntValue(), "arr[2] = 3")
+End
+
+Function TestJsonToJson:Void()
+    Print "Testing ToJson serialization..."
+    Local obj:= New JsonObject()
+    obj.SetString("key", "value")
+    
+    Local json:= obj.ToJson()
+    AssertTrue(json.Contains("key"), "ToJson contains key")
+    AssertTrue(json.Contains("value"), "ToJson contains value")
+    AssertTrue(json.StartsWith("{"), "ToJson starts with {")
+    AssertTrue(json.EndsWith("}"), "ToJson ends with }")
+End
+
+Function TestJsonParseBoolNull:Void()
+    Print "Testing JSON bool/null parsing..."
+    Local json:String = "{~qflag~q:true,~qempty~q:null,~qoff~q:false}"
+    Local obj:= New JsonObject(json)
+    
+    AssertTrue(obj.GetBool("flag"), "Parsed flag = True")
+    AssertFalse(obj.GetBool("off"), "Parsed off = False")
+    Local emptyVal:= obj.Get("empty")
+    AssertEquals(JsonValue.NULLTYPE, emptyVal.Type, "Parsed null type = NULLTYPE")
+End
+
+Function Main:Int()
+    Print "===== JSON Module Unit Tests ====="
+    Print ""
+    
+    TestJsonNull()
+    TestJsonBool()
+    TestJsonNumber()
+    TestJsonString()
+    TestJsonObject()
+    TestJsonObjectContains()
+    TestJsonObjectDefaults()
+    TestJsonArray()
+    TestJsonArrayMixed()
+    TestJsonParse()
+    TestJsonParseNested()
+    TestJsonParseArray()
+    TestJsonToJson()
+    TestJsonParseBoolNull()
+    
+    Print ""
+    Print "===== Results ====="
+    Print "Passed: " + testsPassed
+    Print "Failed: " + testsFailed
+    Print "Total:  " + (testsPassed + testsFailed)
+    
+    If testsFailed > 0 Then Return 1
+    Return 0
+End
