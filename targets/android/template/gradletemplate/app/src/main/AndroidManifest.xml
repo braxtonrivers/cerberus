@@ -10,7 +10,7 @@
     
   <application
     ${ANDROID_APPLICATION_EXTRAS}
-    android:allowBackup="true"
+    android:allowBackup="false"
     android:icon="@mipmap/ic_launcher"
     android:label="${ANDROID_APP_LABEL}"
     android:roundIcon="@mipmap/ic_launcher_round">

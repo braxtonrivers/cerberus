@@ -92,7 +92,15 @@ Print buildpath
 				_file = _file.Replace("/","\")
 				
 				Print ("signing "+_file+" ...")
-				Execute jarsigner+" -keystore ~q"+CurrentDir()+"/release-key.keystore~q -storepass password -keypass password ~q"+_file+"~q release-key-alias",False
+				Local ks_pass:=GetConfigVar("ANDROID_KEY_STORE_PASSWORD")
+				Local ka_pass:=GetConfigVar("ANDROID_KEY_ALIAS_PASSWORD")
+				Local ks_alias:=GetConfigVar("ANDROID_KEY_ALIAS")
+				Local ks_store:=GetConfigVar("ANDROID_KEY_STORE")
+				If Not ks_pass ks_pass="password"
+				If Not ka_pass ka_pass="password"
+				If Not ks_alias ks_alias="release-key-alias"
+				If Not ks_store ks_store="release-key.keystore"
+				Execute jarsigner+" -keystore ~q"+CurrentDir()+"/"+ks_store+"~q -storepass "+ks_pass+" -keypass "+ka_pass+" ~q"+_file+"~q "+ks_alias,False
 
 				Print ("installing "+_file+" ...")
 				Execute adb+" install -r "+_file,False

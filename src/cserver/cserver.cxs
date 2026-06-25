@@ -204,8 +204,13 @@ Class HtmlConnection Implements IOnSendComplete, IOnReceiveComplete
 		Local response := New StringStack
 		' request was GET, file was requested
 		If path Then
+			' reject path traversal attempts
+			If path.Contains("..") Then
+				response.Push("HTTP/1.1 403 Forbidden")
+				PushKeepAliveHeader(response)
+				path = ""
 			' file exists
-			If FileType(path) = FILETYPE_FILE Then
+			Elseif FileType(path) = FILETYPE_FILE Then
 				Local etag:String = "~q"+ FileTime(path) +"~q"
 				' ... and was modified
 				If ifnonematch <> etag Then
