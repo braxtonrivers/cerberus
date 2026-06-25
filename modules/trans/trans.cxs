@@ -11,6 +11,7 @@ Import decl
 Import expr
 Import javatranslator
 Import jstranslator
+Import managedtranslator
 Import parser
 Import config
 Import stmt

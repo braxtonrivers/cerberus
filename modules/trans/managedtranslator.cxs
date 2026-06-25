@@ -1,0 +1,84 @@
+
+' Module trans.managedtranslator
+'
+' Shared base class for Java and C# translators which share
+' identical syntax patterns for declarations, expressions,
+' and statements.
+
+Import trans
+
+Class ManagedTranslator Extends CTranslator
+
+	Method TransDecl$( decl:Decl )
+		Local vdecl:=ValDecl( decl )
+		If vdecl Return TransType( vdecl.type )+" "+decl.munged
+		InternalErr
+	End
+
+	Method TransType$( ty:Type ) Abstract
+
+	'***** Utility *****
+
+	Method TransLocalDecl$( munged$,init:Expr )
+		Return TransType( init.exprType )+" "+munged+"="+init.Trans()
+	End
+
+	'***** Declarations *****
+
+	Method TransStatic$( decl:Decl )
+		If decl.IsExtern() And ModuleDecl( decl.scope )
+			Return decl.munged
+		Else If _env And decl.scope And decl.scope=_env.ClassScope()
+			Return decl.munged
+		Else If ClassDecl( decl.scope )
+			Return decl.scope.munged+"."+decl.munged
+		Else If ModuleDecl( decl.scope )
+			Return decl.scope.munged+"."+decl.munged
+		Endif
+		InternalErr
+	End
+
+	Method TransField$( decl:FieldDecl,lhs:Expr )
+		If lhs Return TransSubExpr( lhs )+"."+decl.munged
+		Return decl.munged
+	End
+
+	Method TransFunc$( decl:FuncDecl,args:Expr[],lhs:Expr )
+		If decl.IsMethod()
+			If lhs Return TransSubExpr( lhs )+"."+decl.munged+TransArgs( args )
+			Return decl.munged+TransArgs( args )
+		Endif
+		Return TransStatic( decl )+TransArgs( args )
+	End
+
+	'***** Expressions *****
+
+	Method TransNewObjectExpr$( expr:NewObjectExpr )
+		Local t$="(new "+expr.classDecl.munged+"())"
+		If expr.ctor t+="."+expr.ctor.munged+TransArgs( expr.args )
+		Return t
+	End
+
+	Method TransArrayExpr$( expr:ArrayExpr )
+		Local t$
+		For Local elem:=Eachin expr.exprs
+			If t t+=","
+			t+=elem.Trans()
+		Next
+		Return "new "+TransType( expr.exprType )+"{"+t+"}"
+	End
+
+	'***** Statements *****
+
+	Method TransTryStmt$( stmt:TryStmt )
+		Emit "try{"
+		Local unr:=EmitBlock( stmt.block )
+		For Local c:=Eachin stmt.catches
+			MungDecl c.init
+			Emit "}catch("+TransType( c.init.type )+" "+c.init.munged+"){"
+			Local unr:=EmitBlock( c.block )
+		Next
+		Emit "}"
+	End
+
+End

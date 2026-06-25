@@ -187,10 +187,6 @@ Class CppTranslator Extends CTranslator
 		InternalErr
 	End
 	
-	Method TransGlobal$( decl:GlobalDecl )
-		Return TransStatic( decl )
-	End
-	
 	Method TransField$( decl:FieldDecl,lhs:Expr )
 		If lhs Return TransSubExpr( lhs )+"->"+decl.munged
 		Return decl.munged
@@ -216,10 +212,6 @@ Class CppTranslator Extends CTranslator
 	
 	'***** Expressions *****
 	
-	Method TransConstExpr$( expr:ConstExpr )
-		Return TransValue( expr.exprType,expr.value )
-	End
-	
 	Method TransNewObjectExpr$( expr:NewObjectExpr )
 		pure=0
 
@@ -235,10 +227,6 @@ Class CppTranslator Extends CTranslator
 		Return "Array<"+TransRefType( expr.ty )+" >"+Bra( expr.expr.Trans() )
 	End
 		
-	Method TransSelfExpr$( expr:SelfExpr )
-		Return "this"
-	End
-	
 	Method TransCastExpr$( expr:CastExpr )
 	
 		Local t$=Bra( expr.expr.Trans() )
@@ -279,12 +267,6 @@ Class CppTranslator Extends CTranslator
 			Endif
 		Endif
 		Err "C++ translator can't convert "+src.ToString()+" to "+dst.ToString()
-	End
-	
-	Method TransUnaryExpr$( expr:UnaryExpr )
-		Local pri=ExprPri( expr )
-		Local t_expr$=TransSubExpr( expr.expr,pri )
-		Return TransUnaryOp( expr.op )+t_expr
 	End
 	
 	Method TransBinaryExpr$( expr:BinaryExpr )

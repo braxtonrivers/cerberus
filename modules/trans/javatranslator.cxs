@@ -6,7 +6,7 @@
 
 Import trans
 
-Class JavaTranslator Extends CTranslator
+Class JavaTranslator Extends ManagedTranslator
 
 	Field unsafe
 	
@@ -52,29 +52,7 @@ Class JavaTranslator Extends CTranslator
 		InternalErr
 	End
 
-	Method TransDecl$( decl:Decl )
-		Local id$=decl.munged
-
-		Local vdecl:=ValDecl( decl )
-		If vdecl Return TransType( vdecl.type )+" "+id
-		
-		InternalErr
-	End
-	
-	Method TransArgs$( args:Expr[] )
-		Local t$
-		For Local arg:=Eachin args
-			If t t+=","
-			t+=arg.Trans()
-		Next
-		Return Bra(t)
-	End
-	
 	'***** Utility *****
-	
-	Method TransLocalDecl$( munged$,init:Expr )
-		Return TransType( init.exprType )+" "+munged+"="+init.Trans()
-	End
 	
 	Method EmitEnter( func:FuncDecl )
 
@@ -99,52 +77,12 @@ Class JavaTranslator Extends CTranslator
 
 	'***** Declarations *****
 	
-	Method TransStatic$( decl:Decl )
-		If decl.IsExtern() And ModuleDecl( decl.scope )
-			Return decl.munged
-		Else If _env And decl.scope And decl.scope=_env.ClassScope()
-			Return decl.munged
-		Else If ClassDecl( decl.scope )
-			Return decl.scope.munged+"."+decl.munged
-		Else If ModuleDecl( decl.scope )
-			Return decl.scope.munged+"."+decl.munged
-		Endif
-		InternalErr
-	End
-	
-	Method TransGlobal$( decl:GlobalDecl )
-		Return TransStatic( decl )
-	End
-	
-	Method TransField$( decl:FieldDecl,lhs:Expr )
-		If lhs Return TransSubExpr( lhs )+"."+decl.munged
-		Return decl.munged
-	End
-		
-	Method TransFunc$( decl:FuncDecl,args:Expr[],lhs:Expr )
-		If decl.IsMethod()
-			If lhs Return TransSubExpr( lhs )+"."+decl.munged+TransArgs( args )
-			Return decl.munged+TransArgs( args )
-		Endif
-		Return TransStatic( decl )+TransArgs( args )
-	End
-	
 	Method TransSuperFunc$( decl:FuncDecl,args:Expr[] )
 		Return "super."+decl.munged+TransArgs( args )
 	End
 
 	'***** Expressions *****
 
-	Method TransConstExpr$( expr:ConstExpr )
-		Return TransValue( expr.exprType,expr.value )
-	End
-	
-	Method TransNewObjectExpr$( expr:NewObjectExpr )
-		Local t$="(new "+expr.classDecl.munged+"())"
-		If expr.ctor t+="."+expr.ctor.munged+TransArgs( expr.args )
-		Return t
-	End
-	
 	Method TransNewArrayExpr$( expr:NewArrayExpr )
 		Local texpr$=expr.expr.Trans()
 		Local elemTy:=ArrayType( expr.exprType ).elemType
@@ -160,10 +98,6 @@ Class JavaTranslator Extends CTranslator
 		Return "new "+TransType( elemTy )+t
 	End
 		
-	Method TransSelfExpr$( expr:SelfExpr )
-		Return "this"
-	End
-	
 	Method TransCastExpr$( expr:CastExpr )
 
 		Local texpr$=Bra( expr.expr.Trans() )
@@ -259,15 +193,6 @@ Class JavaTranslator Extends CTranslator
 		InternalErr
 	End
 	
-	Method TransArrayExpr$( expr:ArrayExpr )
-		Local t$
-		For Local elem:=Eachin expr.exprs
-			If t t+=","
-			t+=elem.Trans()
-		Next
-		Return "new "+TransType( expr.exprType )+"{"+t+"}"
-	End
-
 	Method TransIntrinsicExpr$( decl:Decl,expr:Expr,args:Expr[] )
 		Local texpr$,arg0$,arg1$,arg2$
 		
@@ -341,19 +266,6 @@ Class JavaTranslator Extends CTranslator
 		End Select
 		
 		InternalErr
-	End
-
-	'***** Statements *****
-	
-	Method TransTryStmt$( stmt:TryStmt )
-		Emit "try{"
-		Local unr:=EmitBlock( stmt.block )
-		For Local c:=Eachin stmt.catches
-			MungDecl c.init
-			Emit "}catch("+TransType( c.init.type )+" "+c.init.munged+"){"
-			Local unr:=EmitBlock( c.block )
-		Next
-		Emit "}"
 	End
 
 	'***** Declarations *****
