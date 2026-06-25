@@ -1,0 +1,278 @@
+Strict
+
+Import cerberus.stack
+
+Global testsPassed:Int = 0
+Global testsFailed:Int = 0
+
+Function AssertEquals:Void(expected:Int, actual:Int, testName:String)
+    If expected = actual
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName + " (expected " + expected + ", got " + actual + ")"
+    Endif
+End
+
+Function AssertEqualsStr:Void(expected:String, actual:String, testName:String)
+    If expected = actual
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName + " (expected '" + expected + "', got '" + actual + "')"
+    Endif
+End
+
+Function AssertTrue:Void(value:Bool, testName:String)
+    If value
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName
+    Endif
+End
+
+Function AssertFalse:Void(value:Bool, testName:String)
+    If Not value
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName
+    Endif
+End
+
+Function TestNewEmpty:Void()
+    Print "Testing New (empty)..."
+    Local s:= New IntStack()
+    AssertEquals(0, s.Length, "Empty stack length = 0")
+    AssertTrue(s.IsEmpty, "Empty stack IsEmpty = True")
+End
+
+Function TestNewFromArray:Void()
+    Print "Testing New (from array)..."
+    Local arr:Int[] = [10, 20, 30]
+    Local s:= New IntStack(arr)
+    AssertEquals(3, s.Length, "Stack from array length = 3")
+    AssertEquals(10, s.Get(0), "Stack[0] = 10")
+    AssertEquals(20, s.Get(1), "Stack[1] = 20")
+    AssertEquals(30, s.Get(2), "Stack[2] = 30")
+End
+
+Function TestPushPop:Void()
+    Print "Testing Push/Pop..."
+    Local s:= New IntStack()
+    s.Push(1)
+    s.Push(2)
+    s.Push(3)
+    AssertEquals(3, s.Length, "After 3 pushes, length = 3")
+    AssertFalse(s.IsEmpty, "Stack is not empty")
+    
+    AssertEquals(3, s.Pop(), "Pop returns 3")
+    AssertEquals(2, s.Pop(), "Pop returns 2")
+    AssertEquals(1, s.Pop(), "Pop returns 1")
+    AssertEquals(0, s.Length, "After all pops, length = 0")
+    AssertTrue(s.IsEmpty, "Stack is empty after all pops")
+End
+
+Function TestTop:Void()
+    Print "Testing Top..."
+    Local s:= New IntStack()
+    s.Push(10)
+    s.Push(20)
+    AssertEquals(20, s.Top(), "Top returns 20")
+    AssertEquals(2, s.Length, "Top doesn't remove element")
+End
+
+Function TestSetGet:Void()
+    Print "Testing Set/Get..."
+    Local s:= New IntStack()
+    s.Push(1)
+    s.Push(2)
+    s.Push(3)
+    s.Set(1, 99)
+    AssertEquals(99, s.Get(1), "After Set(1,99), Get(1) = 99")
+    AssertEquals(1, s.Get(0), "Get(0) still = 1")
+    AssertEquals(3, s.Get(2), "Get(2) still = 3")
+End
+
+Function TestContains:Void()
+    Print "Testing Contains..."
+    Local s:= New IntStack()
+    s.Push(5)
+    s.Push(10)
+    s.Push(15)
+    AssertTrue(s.Contains(5), "Contains(5) = True")
+    AssertTrue(s.Contains(10), "Contains(10) = True")
+    AssertTrue(s.Contains(15), "Contains(15) = True")
+    AssertFalse(s.Contains(99), "Contains(99) = False")
+End
+
+Function TestFind:Void()
+    Print "Testing Find..."
+    Local s:= New IntStack()
+    s.Push(10)
+    s.Push(20)
+    s.Push(30)
+    s.Push(20)
+    AssertEquals(0, s.Find(10), "Find(10) = 0")
+    AssertEquals(1, s.Find(20), "Find(20) = 1 (first occurrence)")
+    AssertEquals(2, s.Find(30), "Find(30) = 2")
+    AssertEquals(-1, s.Find(99), "Find(99) = -1")
+End
+
+Function TestFindLast:Void()
+    Print "Testing FindLast..."
+    Local s:= New IntStack()
+    s.Push(10)
+    s.Push(20)
+    s.Push(30)
+    s.Push(20)
+    AssertEquals(3, s.FindLast(20), "FindLast(20) = 3 (last occurrence)")
+    AssertEquals(0, s.FindLast(10), "FindLast(10) = 0")
+    AssertEquals(-1, s.FindLast(99), "FindLast(99) = -1")
+End
+
+Function TestInsert:Void()
+    Print "Testing Insert..."
+    Local s:= New IntStack()
+    s.Push(1)
+    s.Push(3)
+    s.Insert(1, 2)
+    AssertEquals(3, s.Length, "After insert, length = 3")
+    AssertEquals(1, s.Get(0), "Get(0) = 1")
+    AssertEquals(2, s.Get(1), "Get(1) = 2 (inserted)")
+    AssertEquals(3, s.Get(2), "Get(2) = 3")
+End
+
+Function TestRemove:Void()
+    Print "Testing Remove..."
+    Local s:= New IntStack()
+    s.Push(10)
+    s.Push(20)
+    s.Push(30)
+    s.Remove(1)
+    AssertEquals(2, s.Length, "After remove, length = 2")
+    AssertEquals(10, s.Get(0), "Get(0) = 10")
+    AssertEquals(30, s.Get(1), "Get(1) = 30")
+End
+
+Function TestRemoveFirst:Void()
+    Print "Testing RemoveFirst..."
+    Local s:= New IntStack()
+    s.Push(1)
+    s.Push(2)
+    s.Push(1)
+    s.Push(3)
+    s.RemoveFirst(1)
+    AssertEquals(3, s.Length, "After RemoveFirst(1), length = 3")
+    AssertEquals(2, s.Get(0), "Get(0) = 2")
+    AssertEquals(1, s.Get(1), "Get(1) = 1 (second occurrence remains)")
+    AssertEquals(3, s.Get(2), "Get(2) = 3")
+End
+
+Function TestRemoveLast:Void()
+    Print "Testing RemoveLast..."
+    Local s:= New IntStack()
+    s.Push(1)
+    s.Push(2)
+    s.Push(1)
+    s.Push(3)
+    s.RemoveLast(1)
+    AssertEquals(3, s.Length, "After RemoveLast(1), length = 3")
+    AssertEquals(1, s.Get(0), "Get(0) = 1 (first occurrence remains)")
+    AssertEquals(2, s.Get(1), "Get(1) = 2")
+    AssertEquals(3, s.Get(2), "Get(2) = 3")
+End
+
+Function TestRemoveEach:Void()
+    Print "Testing RemoveEach..."
+    Local s:= New IntStack()
+    s.Push(1)
+    s.Push(2)
+    s.Push(1)
+    s.Push(3)
+    s.Push(1)
+    s.RemoveEach(1)
+    AssertEquals(2, s.Length, "After RemoveEach(1), length = 2")
+    AssertEquals(2, s.Get(0), "Get(0) = 2")
+    AssertEquals(3, s.Get(1), "Get(1) = 3")
+End
+
+Function TestClear:Void()
+    Print "Testing Clear..."
+    Local s:= New IntStack()
+    s.Push(1)
+    s.Push(2)
+    s.Push(3)
+    s.Clear()
+    AssertEquals(0, s.Length, "After Clear, length = 0")
+    AssertTrue(s.IsEmpty, "After Clear, IsEmpty = True")
+End
+
+Function TestToArray:Void()
+    Print "Testing ToArray..."
+    Local s:= New IntStack()
+    s.Push(5)
+    s.Push(10)
+    s.Push(15)
+    Local arr:= s.ToArray()
+    AssertEquals(3, arr.Length, "ToArray length = 3")
+    AssertEquals(5, arr[0], "arr[0] = 5")
+    AssertEquals(10, arr[1], "arr[1] = 10")
+    AssertEquals(15, arr[2], "arr[2] = 15")
+End
+
+Function TestPushArray:Void()
+    Print "Testing Push (array)..."
+    Local s:= New IntStack()
+    s.Push(1)
+    Local arr:Int[] = [10, 20, 30]
+    s.Push(arr)
+    AssertEquals(4, s.Length, "After pushing array, length = 4")
+    AssertEquals(1, s.Get(0), "Get(0) = 1")
+    AssertEquals(10, s.Get(1), "Get(1) = 10")
+    AssertEquals(20, s.Get(2), "Get(2) = 20")
+    AssertEquals(30, s.Get(3), "Get(3) = 30")
+End
+
+Function TestStringStack:Void()
+    Print "Testing StringStack..."
+    Local s:= New StringStack()
+    s.Push("hello")
+    s.Push("world")
+    AssertEquals(2, s.Length, "StringStack length = 2")
+    AssertEqualsStr("world", s.Pop(), "Pop = 'world'")
+    AssertEqualsStr("hello", s.Pop(), "Pop = 'hello'")
+End
+
+Function Main:Int()
+    Print "===== Stack Module Unit Tests ====="
+    Print ""
+    
+    TestNewEmpty()
+    TestNewFromArray()
+    TestPushPop()
+    TestTop()
+    TestSetGet()
+    TestContains()
+    TestFind()
+    TestFindLast()
+    TestInsert()
+    TestRemove()
+    TestRemoveFirst()
+    TestRemoveLast()
+    TestRemoveEach()
+    TestClear()
+    TestToArray()
+    TestPushArray()
+    TestStringStack()
+    
+    Print ""
+    Print "===== Results ====="
+    Print "Passed: " + testsPassed
+    Print "Failed: " + testsFailed
+    Print "Total:  " + (testsPassed + testsFailed)
+    
+    If testsFailed > 0 Then Return 1
+    Return 0
+End

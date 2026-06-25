@@ -1,0 +1,192 @@
+Strict
+
+Import cerberus.set
+
+Global testsPassed:Int = 0
+Global testsFailed:Int = 0
+
+Function AssertEquals:Void(expected:Int, actual:Int, testName:String)
+    If expected = actual
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName + " (expected " + expected + ", got " + actual + ")"
+    Endif
+End
+
+Function AssertTrue:Void(value:Bool, testName:String)
+    If value
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName
+    Endif
+End
+
+Function AssertFalse:Void(value:Bool, testName:String)
+    If Not value
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName
+    Endif
+End
+
+Function TestIntSetBasic:Void()
+    Print "Testing IntSet basic operations..."
+    Local s:= New IntSet()
+    AssertTrue(s.IsEmpty(), "New set IsEmpty = True")
+    AssertEquals(0, s.Count(), "New set Count = 0")
+    
+    s.Insert(1)
+    s.Insert(2)
+    s.Insert(3)
+    
+    AssertFalse(s.IsEmpty(), "After inserts, IsEmpty = False")
+    AssertEquals(3, s.Count(), "After inserts, Count = 3")
+End
+
+Function TestIntSetContains:Void()
+    Print "Testing IntSet Contains..."
+    Local s:= New IntSet()
+    s.Insert(10)
+    s.Insert(20)
+    s.Insert(30)
+    
+    AssertTrue(s.Contains(10), "Contains(10) = True")
+    AssertTrue(s.Contains(20), "Contains(20) = True")
+    AssertTrue(s.Contains(30), "Contains(30) = True")
+    AssertFalse(s.Contains(99), "Contains(99) = False")
+    AssertFalse(s.Contains(0), "Contains(0) = False")
+End
+
+Function TestIntSetDuplicates:Void()
+    Print "Testing IntSet duplicate handling..."
+    Local s:= New IntSet()
+    s.Insert(5)
+    s.Insert(5)
+    s.Insert(5)
+    AssertEquals(1, s.Count(), "Duplicates not added, Count = 1")
+    AssertTrue(s.Contains(5), "Contains(5) = True")
+End
+
+Function TestIntSetRemove:Void()
+    Print "Testing IntSet Remove..."
+    Local s:= New IntSet()
+    s.Insert(1)
+    s.Insert(2)
+    s.Insert(3)
+    
+    s.Remove(2)
+    AssertEquals(2, s.Count(), "After Remove(2), Count = 2")
+    AssertFalse(s.Contains(2), "Contains(2) = False after remove")
+    AssertTrue(s.Contains(1), "Contains(1) still True")
+    AssertTrue(s.Contains(3), "Contains(3) still True")
+End
+
+Function TestIntSetClear:Void()
+    Print "Testing IntSet Clear..."
+    Local s:= New IntSet()
+    s.Insert(1)
+    s.Insert(2)
+    s.Insert(3)
+    s.Clear()
+    AssertEquals(0, s.Count(), "After Clear, Count = 0")
+    AssertTrue(s.IsEmpty(), "After Clear, IsEmpty = True")
+    AssertFalse(s.Contains(1), "Contains(1) = False after clear")
+End
+
+Function TestStringSetBasic:Void()
+    Print "Testing StringSet basic operations..."
+    Local s:= New StringSet()
+    s.Insert("apple")
+    s.Insert("banana")
+    s.Insert("cherry")
+    
+    AssertEquals(3, s.Count(), "StringSet Count = 3")
+    AssertTrue(s.Contains("apple"), "Contains('apple') = True")
+    AssertTrue(s.Contains("banana"), "Contains('banana') = True")
+    AssertTrue(s.Contains("cherry"), "Contains('cherry') = True")
+    AssertFalse(s.Contains("grape"), "Contains('grape') = False")
+End
+
+Function TestStringSetDuplicates:Void()
+    Print "Testing StringSet duplicates..."
+    Local s:= New StringSet()
+    s.Insert("hello")
+    s.Insert("hello")
+    s.Insert("hello")
+    AssertEquals(1, s.Count(), "StringSet duplicates not added, Count = 1")
+End
+
+Function TestStringSetRemove:Void()
+    Print "Testing StringSet Remove..."
+    Local s:= New StringSet()
+    s.Insert("a")
+    s.Insert("b")
+    s.Insert("c")
+    s.Remove("b")
+    AssertEquals(2, s.Count(), "After Remove('b'), Count = 2")
+    AssertFalse(s.Contains("b"), "Contains('b') = False")
+    AssertTrue(s.Contains("a"), "Contains('a') = True")
+    AssertTrue(s.Contains("c"), "Contains('c') = True")
+End
+
+Function TestFloatSetBasic:Void()
+    Print "Testing FloatSet basic operations..."
+    Local s:= New FloatSet()
+    s.Insert(1.5)
+    s.Insert(2.5)
+    s.Insert(3.5)
+    
+    AssertEquals(3, s.Count(), "FloatSet Count = 3")
+    AssertTrue(s.Contains(1.5), "Contains(1.5) = True")
+    AssertTrue(s.Contains(2.5), "Contains(2.5) = True")
+    AssertFalse(s.Contains(4.5), "Contains(4.5) = False")
+End
+
+Function TestIntSetManyElements:Void()
+    Print "Testing IntSet with many elements..."
+    Local s:= New IntSet()
+    For Local i:= 0 Until 100
+        s.Insert(i)
+    Next
+    AssertEquals(100, s.Count(), "After 100 inserts, Count = 100")
+    
+    For Local i:= 0 Until 100
+        AssertTrue(s.Contains(i), "Contains(" + i + ") = True")
+    Next
+    AssertFalse(s.Contains(100), "Contains(100) = False")
+    
+    For Local i:= 0 Until 50
+        s.Remove(i)
+    Next
+    AssertEquals(50, s.Count(), "After removing 50, Count = 50")
+    AssertFalse(s.Contains(0), "Contains(0) = False after remove")
+    AssertTrue(s.Contains(50), "Contains(50) = True")
+End
+
+Function Main:Int()
+    Print "===== Set Module Unit Tests ====="
+    Print ""
+    
+    TestIntSetBasic()
+    TestIntSetContains()
+    TestIntSetDuplicates()
+    TestIntSetRemove()
+    TestIntSetClear()
+    TestStringSetBasic()
+    TestStringSetDuplicates()
+    TestStringSetRemove()
+    TestFloatSetBasic()
+    TestIntSetManyElements()
+    
+    Print ""
+    Print "===== Results ====="
+    Print "Passed: " + testsPassed
+    Print "Failed: " + testsFailed
+    Print "Total:  " + (testsPassed + testsFailed)
+    
+    If testsFailed > 0 Then Return 1
+    Return 0
+End

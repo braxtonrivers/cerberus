@@ -1,0 +1,177 @@
+Strict
+
+Import cerberus.math
+
+Global testsPassed:Int = 0
+Global testsFailed:Int = 0
+
+Function AssertEquals:Void(expected:Int, actual:Int, testName:String)
+    If expected = actual
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName + " (expected " + expected + ", got " + actual + ")"
+    Endif
+End
+
+Function AssertEqualsFloat:Void(expected:Float, actual:Float, testName:String, tolerance:Float=0.0001)
+    If Abs(expected - actual) <= tolerance
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName + " (expected " + expected + ", got " + actual + ")"
+    Endif
+End
+
+Function AssertTrue:Void(value:Bool, testName:String)
+    If value
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName
+    Endif
+End
+
+Function TestSgnInt:Void()
+    Print "Testing Sgn (Int)..."
+    AssertEquals(1, Sgn(5), "Sgn(5) = 1")
+    AssertEquals(1, Sgn(100), "Sgn(100) = 1")
+    AssertEquals(-1, Sgn(-5), "Sgn(-5) = -1")
+    AssertEquals(-1, Sgn(-100), "Sgn(-100) = -1")
+    AssertEquals(0, Sgn(0), "Sgn(0) = 0")
+End
+
+Function TestSgnFloat:Void()
+    Print "Testing Sgn (Float)..."
+    AssertEqualsFloat(1.0, Sgn(3.14), "Sgn(3.14) = 1.0")
+    AssertEqualsFloat(-1.0, Sgn(-2.5), "Sgn(-2.5) = -1.0")
+    AssertEqualsFloat(0.0, Sgn(0.0), "Sgn(0.0) = 0.0")
+End
+
+Function TestAbsInt:Void()
+    Print "Testing Abs (Int)..."
+    AssertEquals(5, Abs(5), "Abs(5) = 5")
+    AssertEquals(5, Abs(-5), "Abs(-5) = 5")
+    AssertEquals(0, Abs(0), "Abs(0) = 0")
+    AssertEquals(100, Abs(-100), "Abs(-100) = 100")
+End
+
+Function TestAbsFloat:Void()
+    Print "Testing Abs (Float)..."
+    AssertEqualsFloat(3.14, Abs(3.14), "Abs(3.14) = 3.14")
+    AssertEqualsFloat(3.14, Abs(-3.14), "Abs(-3.14) = 3.14")
+    AssertEqualsFloat(0.0, Abs(0.0), "Abs(0.0) = 0.0")
+End
+
+Function TestMinInt:Void()
+    Print "Testing Min (Int)..."
+    AssertEquals(1, Min(1, 5), "Min(1,5) = 1")
+    AssertEquals(1, Min(5, 1), "Min(5,1) = 1")
+    AssertEquals(3, Min(3, 3), "Min(3,3) = 3")
+    AssertEquals(-5, Min(-5, 5), "Min(-5,5) = -5")
+    AssertEquals(-10, Min(-5, -10), "Min(-5,-10) = -10")
+End
+
+Function TestMinFloat:Void()
+    Print "Testing Min (Float)..."
+    AssertEqualsFloat(1.5, Min(1.5, 3.7), "Min(1.5,3.7) = 1.5")
+    AssertEqualsFloat(1.5, Min(3.7, 1.5), "Min(3.7,1.5) = 1.5")
+    AssertEqualsFloat(-2.5, Min(-2.5, 2.5), "Min(-2.5,2.5) = -2.5")
+End
+
+Function TestMaxInt:Void()
+    Print "Testing Max (Int)..."
+    AssertEquals(5, Max(1, 5), "Max(1,5) = 5")
+    AssertEquals(5, Max(5, 1), "Max(5,1) = 5")
+    AssertEquals(3, Max(3, 3), "Max(3,3) = 3")
+    AssertEquals(5, Max(-5, 5), "Max(-5,5) = 5")
+    AssertEquals(-5, Max(-5, -10), "Max(-5,-10) = -5")
+End
+
+Function TestMaxFloat:Void()
+    Print "Testing Max (Float)..."
+    AssertEqualsFloat(3.7, Max(1.5, 3.7), "Max(1.5,3.7) = 3.7")
+    AssertEqualsFloat(3.7, Max(3.7, 1.5), "Max(3.7,1.5) = 3.7")
+    AssertEqualsFloat(2.5, Max(-2.5, 2.5), "Max(-2.5,2.5) = 2.5")
+End
+
+Function TestClampInt:Void()
+    Print "Testing Clamp (Int)..."
+    AssertEquals(5, Clamp(5, 0, 10), "Clamp(5,0,10) = 5")
+    AssertEquals(0, Clamp(-5, 0, 10), "Clamp(-5,0,10) = 0")
+    AssertEquals(10, Clamp(15, 0, 10), "Clamp(15,0,10) = 10")
+    AssertEquals(0, Clamp(0, 0, 10), "Clamp(0,0,10) = 0")
+    AssertEquals(10, Clamp(10, 0, 10), "Clamp(10,0,10) = 10")
+End
+
+Function TestClampFloat:Void()
+    Print "Testing Clamp (Float)..."
+    AssertEqualsFloat(0.5, Clamp(0.5, 0.0, 1.0), "Clamp(0.5,0,1) = 0.5")
+    AssertEqualsFloat(0.0, Clamp(-0.5, 0.0, 1.0), "Clamp(-0.5,0,1) = 0.0")
+    AssertEqualsFloat(1.0, Clamp(1.5, 0.0, 1.0), "Clamp(1.5,0,1) = 1.0")
+End
+
+Function TestTrigonometry:Void()
+    Print "Testing Trigonometry..."
+    AssertEqualsFloat(0.0, Sin(0.0), "Sin(0) = 0")
+    AssertEqualsFloat(1.0, Sin(90.0), "Sin(90) = 1", 0.001)
+    AssertEqualsFloat(0.0, Sin(180.0), "Sin(180) = 0", 0.001)
+    AssertEqualsFloat(1.0, Cos(0.0), "Cos(0) = 1", 0.001)
+    AssertEqualsFloat(0.0, Cos(90.0), "Cos(90) = 0", 0.001)
+    AssertEqualsFloat(0.0, Tan(0.0), "Tan(0) = 0", 0.001)
+End
+
+Function TestSqrt:Void()
+    Print "Testing Sqrt..."
+    AssertEqualsFloat(2.0, Sqrt(4.0), "Sqrt(4) = 2")
+    AssertEqualsFloat(3.0, Sqrt(9.0), "Sqrt(9) = 3")
+    AssertEqualsFloat(0.0, Sqrt(0.0), "Sqrt(0) = 0")
+    AssertEqualsFloat(1.0, Sqrt(1.0), "Sqrt(1) = 1")
+    AssertEqualsFloat(10.0, Sqrt(100.0), "Sqrt(100) = 10")
+End
+
+Function TestFloorCeil:Void()
+    Print "Testing Floor and Ceil..."
+    AssertEqualsFloat(3.0, Floor(3.7), "Floor(3.7) = 3")
+    AssertEqualsFloat(3.0, Floor(3.0), "Floor(3.0) = 3")
+    AssertEqualsFloat(-4.0, Floor(-3.2), "Floor(-3.2) = -4")
+    AssertEqualsFloat(4.0, Ceil(3.2), "Ceil(3.2) = 4")
+    AssertEqualsFloat(3.0, Ceil(3.0), "Ceil(3.0) = 3")
+    AssertEqualsFloat(-3.0, Ceil(-3.7), "Ceil(-3.7) = -3")
+End
+
+Function TestConstants:Void()
+    Print "Testing Constants..."
+    AssertEqualsFloat(3.14159265, PI, "PI constant", 0.00001)
+    AssertEqualsFloat(6.28318531, TWOPI, "TWOPI constant", 0.00001)
+    AssertEqualsFloat(1.57079633, HALFPI, "HALFPI constant", 0.00001)
+End
+
+Function Main:Int()
+    Print "===== Math Module Unit Tests ====="
+    Print ""
+    
+    TestSgnInt()
+    TestSgnFloat()
+    TestAbsInt()
+    TestAbsFloat()
+    TestMinInt()
+    TestMinFloat()
+    TestMaxInt()
+    TestMaxFloat()
+    TestClampInt()
+    TestClampFloat()
+    TestTrigonometry()
+    TestSqrt()
+    TestFloorCeil()
+    TestConstants()
+    
+    Print ""
+    Print "===== Results ====="
+    Print "Passed: " + testsPassed
+    Print "Failed: " + testsFailed
+    Print "Total:  " + (testsPassed + testsFailed)
+    
+    If testsFailed > 0 Then Return 1
+    Return 0
+End

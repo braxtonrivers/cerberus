@@ -1,0 +1,222 @@
+Strict
+
+Import cerberus.deque
+
+Global testsPassed:Int = 0
+Global testsFailed:Int = 0
+
+Function AssertEquals:Void(expected:Int, actual:Int, testName:String)
+    If expected = actual
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName + " (expected " + expected + ", got " + actual + ")"
+    Endif
+End
+
+Function AssertTrue:Void(value:Bool, testName:String)
+    If value
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName
+    Endif
+End
+
+Function AssertFalse:Void(value:Bool, testName:String)
+    If Not value
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName
+    Endif
+End
+
+Function TestNewEmpty:Void()
+    Print "Testing New (empty)..."
+    Local d:= New IntDeque()
+    AssertEquals(0, d.Length, "Empty deque length = 0")
+    AssertTrue(d.IsEmpty, "Empty deque IsEmpty = True")
+End
+
+Function TestNewFromArray:Void()
+    Print "Testing New (from array)..."
+    Local arr:Int[] = [10, 20, 30]
+    Local d:= New IntDeque(arr)
+    AssertEquals(3, d.Length, "Deque from array length = 3")
+    AssertEquals(10, d.Get(0), "Get(0) = 10")
+    AssertEquals(20, d.Get(1), "Get(1) = 20")
+    AssertEquals(30, d.Get(2), "Get(2) = 30")
+End
+
+Function TestPushLastPopLast:Void()
+    Print "Testing PushLast/PopLast..."
+    Local d:= New IntDeque()
+    d.PushLast(1)
+    d.PushLast(2)
+    d.PushLast(3)
+    AssertEquals(3, d.Length, "After 3 pushes, length = 3")
+    AssertFalse(d.IsEmpty, "Not empty")
+    
+    AssertEquals(3, d.PopLast(), "PopLast = 3")
+    AssertEquals(2, d.PopLast(), "PopLast = 2")
+    AssertEquals(1, d.PopLast(), "PopLast = 1")
+    AssertEquals(0, d.Length, "After all pops, length = 0")
+    AssertTrue(d.IsEmpty, "Empty after all pops")
+End
+
+Function TestPushFirstPopFirst:Void()
+    Print "Testing PushFirst/PopFirst..."
+    Local d:= New IntDeque()
+    d.PushFirst(1)
+    d.PushFirst(2)
+    d.PushFirst(3)
+    AssertEquals(3, d.Length, "After 3 pushes, length = 3")
+    
+    AssertEquals(3, d.PopFirst(), "PopFirst = 3 (last pushed)")
+    AssertEquals(2, d.PopFirst(), "PopFirst = 2")
+    AssertEquals(1, d.PopFirst(), "PopFirst = 1")
+    AssertTrue(d.IsEmpty, "Empty after all pops")
+End
+
+Function TestMixedPushPop:Void()
+    Print "Testing Mixed Push/Pop..."
+    Local d:= New IntDeque()
+    d.PushLast(2)
+    d.PushFirst(1)
+    d.PushLast(3)
+    d.PushFirst(0)
+    
+    AssertEquals(4, d.Length, "Length = 4")
+    AssertEquals(0, d.First(), "First = 0")
+    AssertEquals(3, d.Last(), "Last = 3")
+    AssertEquals(0, d.PopFirst(), "PopFirst = 0")
+    AssertEquals(3, d.PopLast(), "PopLast = 3")
+    AssertEquals(2, d.Length, "Length = 2")
+End
+
+Function TestFirstLast:Void()
+    Print "Testing First/Last..."
+    Local d:= New IntDeque()
+    d.PushLast(10)
+    d.PushLast(20)
+    d.PushLast(30)
+    AssertEquals(10, d.First(), "First = 10")
+    AssertEquals(30, d.Last(), "Last = 30")
+    AssertEquals(3, d.Length, "First/Last don't remove elements")
+End
+
+Function TestGetSet:Void()
+    Print "Testing Get/Set..."
+    Local d:= New IntDeque()
+    d.PushLast(1)
+    d.PushLast(2)
+    d.PushLast(3)
+    
+    AssertEquals(1, d.Get(0), "Get(0) = 1")
+    AssertEquals(2, d.Get(1), "Get(1) = 2")
+    AssertEquals(3, d.Get(2), "Get(2) = 3")
+    
+    d.Set(1, 99)
+    AssertEquals(99, d.Get(1), "After Set(1,99), Get(1) = 99")
+End
+
+Function TestClear:Void()
+    Print "Testing Clear..."
+    Local d:= New IntDeque()
+    d.PushLast(1)
+    d.PushLast(2)
+    d.PushLast(3)
+    d.Clear()
+    AssertEquals(0, d.Length, "After Clear, length = 0")
+    AssertTrue(d.IsEmpty, "After Clear, IsEmpty = True")
+End
+
+Function TestToArray:Void()
+    Print "Testing ToArray..."
+    Local d:= New IntDeque()
+    d.PushLast(5)
+    d.PushLast(10)
+    d.PushLast(15)
+    Local arr:= d.ToArray()
+    AssertEquals(3, arr.Length, "ToArray length = 3")
+    AssertEquals(5, arr[0], "arr[0] = 5")
+    AssertEquals(10, arr[1], "arr[1] = 10")
+    AssertEquals(15, arr[2], "arr[2] = 15")
+End
+
+Function TestGrow:Void()
+    Print "Testing Grow (many elements)..."
+    Local d:= New IntDeque()
+    For Local i:= 0 Until 50
+        d.PushLast(i)
+    Next
+    AssertEquals(50, d.Length, "After 50 pushes, length = 50")
+    AssertEquals(0, d.Get(0), "Get(0) = 0")
+    AssertEquals(49, d.Get(49), "Get(49) = 49")
+    AssertEquals(25, d.Get(25), "Get(25) = 25")
+End
+
+Function TestWrapAround:Void()
+    Print "Testing Wrap-around behavior..."
+    Local d:= New IntDeque()
+    ' Push and pop from front to force wrap-around
+    For Local i:= 0 Until 10
+        d.PushLast(i)
+    Next
+    For Local i:= 0 Until 5
+        d.PopFirst()
+    Next
+    For Local i:= 10 Until 15
+        d.PushLast(i)
+    Next
+    
+    AssertEquals(10, d.Length, "Length = 10 after wrap-around ops")
+    AssertEquals(5, d.Get(0), "Get(0) = 5")
+    AssertEquals(14, d.Get(9), "Get(9) = 14")
+End
+
+Function TestFloatDeque:Void()
+    Print "Testing FloatDeque..."
+    Local d:= New FloatDeque()
+    d.PushLast(1.5)
+    d.PushLast(2.5)
+    d.PushLast(3.5)
+    AssertEquals(3, d.Length, "FloatDeque length = 3")
+End
+
+Function TestStringDeque:Void()
+    Print "Testing StringDeque..."
+    Local d:= New StringDeque()
+    d.PushLast("hello")
+    d.PushFirst("world")
+    AssertEquals(2, d.Length, "StringDeque length = 2")
+End
+
+Function Main:Int()
+    Print "===== Deque Module Unit Tests ====="
+    Print ""
+    
+    TestNewEmpty()
+    TestNewFromArray()
+    TestPushLastPopLast()
+    TestPushFirstPopFirst()
+    TestMixedPushPop()
+    TestFirstLast()
+    TestGetSet()
+    TestClear()
+    TestToArray()
+    TestGrow()
+    TestWrapAround()
+    TestFloatDeque()
+    TestStringDeque()
+    
+    Print ""
+    Print "===== Results ====="
+    Print "Passed: " + testsPassed
+    Print "Failed: " + testsFailed
+    Print "Total:  " + (testsPassed + testsFailed)
+    
+    If testsFailed > 0 Then Return 1
+    Return 0
+End

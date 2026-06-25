@@ -1,0 +1,304 @@
+Strict
+
+Import cerberus.list
+
+Global testsPassed:Int = 0
+Global testsFailed:Int = 0
+
+Function AssertEquals:Void(expected:Int, actual:Int, testName:String)
+    If expected = actual
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName + " (expected " + expected + ", got " + actual + ")"
+    Endif
+End
+
+Function AssertEqualsStr:Void(expected:String, actual:String, testName:String)
+    If expected = actual
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName + " (expected '" + expected + "', got '" + actual + "')"
+    Endif
+End
+
+Function AssertTrue:Void(value:Bool, testName:String)
+    If value
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName
+    Endif
+End
+
+Function AssertFalse:Void(value:Bool, testName:String)
+    If Not value
+        testsPassed += 1
+    Else
+        testsFailed += 1
+        Print "  FAIL: " + testName
+    Endif
+End
+
+Function TestNewEmpty:Void()
+    Print "Testing New (empty)..."
+    Local l:= New IntList()
+    AssertEquals(0, l.Count(), "Empty list count = 0")
+    AssertTrue(l.IsEmpty(), "Empty list IsEmpty = True")
+End
+
+Function TestNewFromArray:Void()
+    Print "Testing New (from array)..."
+    Local arr:Int[] = [10, 20, 30]
+    Local l:= New IntList(arr)
+    AssertEquals(3, l.Count(), "List from array count = 3")
+    AssertEquals(10, l.First(), "First = 10")
+    AssertEquals(30, l.Last(), "Last = 30")
+End
+
+Function TestAddFirstAddLast:Void()
+    Print "Testing AddFirst/AddLast..."
+    Local l:= New IntList()
+    l.AddLast(2)
+    l.AddFirst(1)
+    l.AddLast(3)
+    AssertEquals(3, l.Count(), "Count = 3")
+    AssertEquals(1, l.First(), "First = 1")
+    AssertEquals(3, l.Last(), "Last = 3")
+End
+
+Function TestRemoveFirst:Void()
+    Print "Testing RemoveFirst..."
+    Local l:= New IntList()
+    l.AddLast(10)
+    l.AddLast(20)
+    l.AddLast(30)
+    Local val:= l.RemoveFirst()
+    AssertEquals(10, val, "RemoveFirst returns 10")
+    AssertEquals(2, l.Count(), "Count = 2 after RemoveFirst")
+    AssertEquals(20, l.First(), "New first = 20")
+End
+
+Function TestRemoveLast:Void()
+    Print "Testing RemoveLast..."
+    Local l:= New IntList()
+    l.AddLast(10)
+    l.AddLast(20)
+    l.AddLast(30)
+    Local val:= l.RemoveLast()
+    AssertEquals(30, val, "RemoveLast returns 30")
+    AssertEquals(2, l.Count(), "Count = 2 after RemoveLast")
+    AssertEquals(20, l.Last(), "New last = 20")
+End
+
+Function TestContains:Void()
+    Print "Testing Contains..."
+    Local l:= New IntList()
+    l.AddLast(5)
+    l.AddLast(10)
+    l.AddLast(15)
+    AssertTrue(l.Contains(5), "Contains(5) = True")
+    AssertTrue(l.Contains(10), "Contains(10) = True")
+    AssertTrue(l.Contains(15), "Contains(15) = True")
+    AssertFalse(l.Contains(99), "Contains(99) = False")
+End
+
+Function TestFind:Void()
+    Print "Testing Find..."
+    Local l:= New IntList()
+    l.AddLast(10)
+    l.AddLast(20)
+    l.AddLast(30)
+    Local node:= l.Find(20)
+    AssertTrue(node <> Null, "Find(20) returns non-null node")
+    AssertEquals(20, node.Value(), "Found node value = 20")
+    
+    Local notFound:= l.Find(99)
+    AssertTrue(notFound = Null, "Find(99) returns null")
+End
+
+Function TestFindLast:Void()
+    Print "Testing FindLast..."
+    Local l:= New IntList()
+    l.AddLast(10)
+    l.AddLast(20)
+    l.AddLast(30)
+    l.AddLast(20)
+    Local node:= l.FindLast(20)
+    AssertTrue(node <> Null, "FindLast(20) returns non-null")
+    AssertEquals(20, node.Value(), "FindLast node value = 20")
+End
+
+Function TestRemoveEach:Void()
+    Print "Testing RemoveEach..."
+    Local l:= New IntList()
+    l.AddLast(1)
+    l.AddLast(2)
+    l.AddLast(1)
+    l.AddLast(3)
+    l.AddLast(1)
+    l.RemoveEach(1)
+    AssertEquals(2, l.Count(), "After RemoveEach(1), count = 2")
+    AssertEquals(2, l.First(), "First = 2")
+    AssertEquals(3, l.Last(), "Last = 3")
+End
+
+Function TestRemoveFirstValue:Void()
+    Print "Testing RemoveFirst (value)..."
+    Local l:= New IntList()
+    l.AddLast(1)
+    l.AddLast(2)
+    l.AddLast(1)
+    l.AddLast(3)
+    l.RemoveFirst(1)
+    AssertEquals(3, l.Count(), "After RemoveFirst(1), count = 3")
+    AssertEquals(2, l.First(), "First = 2")
+End
+
+Function TestRemoveLastValue:Void()
+    Print "Testing RemoveLast (value)..."
+    Local l:= New IntList()
+    l.AddLast(1)
+    l.AddLast(2)
+    l.AddLast(1)
+    l.AddLast(3)
+    l.RemoveLast(1)
+    AssertEquals(3, l.Count(), "After RemoveLast(1), count = 3")
+    AssertEquals(3, l.Last(), "Last = 3")
+End
+
+Function TestClear:Void()
+    Print "Testing Clear..."
+    Local l:= New IntList()
+    l.AddLast(1)
+    l.AddLast(2)
+    l.AddLast(3)
+    l.Clear()
+    AssertEquals(0, l.Count(), "After Clear, count = 0")
+    AssertTrue(l.IsEmpty(), "After Clear, IsEmpty = True")
+End
+
+Function TestToArray:Void()
+    Print "Testing ToArray..."
+    Local l:= New IntList()
+    l.AddLast(5)
+    l.AddLast(10)
+    l.AddLast(15)
+    Local arr:= l.ToArray()
+    AssertEquals(3, arr.Length, "ToArray length = 3")
+    AssertEquals(5, arr[0], "arr[0] = 5")
+    AssertEquals(10, arr[1], "arr[1] = 10")
+    AssertEquals(15, arr[2], "arr[2] = 15")
+End
+
+Function TestNodeNavigation:Void()
+    Print "Testing Node navigation..."
+    Local l:= New IntList()
+    l.AddLast(1)
+    l.AddLast(2)
+    l.AddLast(3)
+    
+    Local node:= l.FirstNode()
+    AssertTrue(node <> Null, "FirstNode is not null")
+    AssertEquals(1, node.Value(), "FirstNode value = 1")
+    
+    node = node.NextNode()
+    AssertTrue(node <> Null, "NextNode is not null")
+    AssertEquals(2, node.Value(), "NextNode value = 2")
+    
+    node = node.NextNode()
+    AssertEquals(3, node.Value(), "NextNode value = 3")
+    
+    Local last:= l.LastNode()
+    AssertEquals(3, last.Value(), "LastNode value = 3")
+    
+    Local prev:= last.PrevNode()
+    AssertEquals(2, prev.Value(), "PrevNode value = 2")
+End
+
+Function TestNodeRemove:Void()
+    Print "Testing Node.Remove..."
+    Local l:= New IntList()
+    l.AddLast(1)
+    l.AddLast(2)
+    l.AddLast(3)
+    
+    Local node:= l.Find(2)
+    node.Remove()
+    AssertEquals(2, l.Count(), "After node remove, count = 2")
+    AssertEquals(1, l.First(), "First = 1")
+    AssertEquals(3, l.Last(), "Last = 3")
+End
+
+Function TestInsertBefore:Void()
+    Print "Testing InsertBefore..."
+    Local l:= New IntList()
+    l.AddLast(1)
+    l.AddLast(3)
+    l.InsertBefore(3, 2)
+    AssertEquals(3, l.Count(), "After InsertBefore, count = 3")
+    Local arr:= l.ToArray()
+    AssertEquals(1, arr[0], "arr[0] = 1")
+    AssertEquals(2, arr[1], "arr[1] = 2")
+    AssertEquals(3, arr[2], "arr[2] = 3")
+End
+
+Function TestInsertAfter:Void()
+    Print "Testing InsertAfter..."
+    Local l:= New IntList()
+    l.AddLast(1)
+    l.AddLast(3)
+    l.InsertAfter(1, 2)
+    AssertEquals(3, l.Count(), "After InsertAfter, count = 3")
+    Local arr:= l.ToArray()
+    AssertEquals(1, arr[0], "arr[0] = 1")
+    AssertEquals(2, arr[1], "arr[1] = 2")
+    AssertEquals(3, arr[2], "arr[2] = 3")
+End
+
+Function TestStringList:Void()
+    Print "Testing StringList..."
+    Local l:= New StringList()
+    l.AddLast("alpha")
+    l.AddLast("beta")
+    l.AddLast("gamma")
+    AssertEquals(3, l.Count(), "StringList count = 3")
+    AssertEqualsStr("alpha", l.First(), "First = 'alpha'")
+    AssertEqualsStr("gamma", l.Last(), "Last = 'gamma'")
+    AssertTrue(l.Contains("beta"), "Contains('beta') = True")
+    AssertFalse(l.Contains("delta"), "Contains('delta') = False")
+End
+
+Function Main:Int()
+    Print "===== List Module Unit Tests ====="
+    Print ""
+    
+    TestNewEmpty()
+    TestNewFromArray()
+    TestAddFirstAddLast()
+    TestRemoveFirst()
+    TestRemoveLast()
+    TestContains()
+    TestFind()
+    TestFindLast()
+    TestRemoveEach()
+    TestRemoveFirstValue()
+    TestRemoveLastValue()
+    TestClear()
+    TestToArray()
+    TestNodeNavigation()
+    TestNodeRemove()
+    TestInsertBefore()
+    TestInsertAfter()
+    TestStringList()
+    
+    Print ""
+    Print "===== Results ====="
+    Print "Passed: " + testsPassed
+    Print "Failed: " + testsFailed
+    Print "Total:  " + (testsPassed + testsFailed)
+    
+    If testsFailed > 0 Then Return 1
+    Return 0
+End
