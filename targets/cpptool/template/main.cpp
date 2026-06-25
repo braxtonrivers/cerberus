@@ -25,5 +25,7 @@ int main( int argc,const char **argv ){
 	
 	}catch( const char *err ){
 	
+		bbPrint( String("Cerberus Runtime Error : ")+String(err) );
+	
 	}
 }

@@ -24,6 +24,7 @@ class BBFileStream extends BBStream{
 				return true;
 			}
 		}catch( IOException ex ){
+			System.err.println( "[Cerberus] Error opening file stream '"+path+"': "+ex.getMessage() );
 		}
 		_stream=null;
 		_position=0;
@@ -37,6 +38,7 @@ class BBFileStream extends BBStream{
 		try{
 			_stream.close();
 		}catch( IOException ex ){
+			System.err.println( "[Cerberus] Error closing file stream: "+ex.getMessage() );
 		}
 		_stream=null;
 		_position=0;
@@ -62,6 +64,7 @@ class BBFileStream extends BBStream{
 			_stream.seek( offset );
 			_position=_stream.getFilePointer();
 		}catch( IOException ex ){
+			System.err.println( "[Cerberus] Error seeking in file stream: "+ex.getMessage() );
 		}
 		return (int)_position;
 	}
@@ -76,6 +79,7 @@ class BBFileStream extends BBStream{
 				return n;
 			}
 		}catch( IOException ex ){
+			System.err.println( "[Cerberus] Error reading from file stream: "+ex.getMessage() );
 		}
 		return 0;
 	}
@@ -89,6 +93,7 @@ class BBFileStream extends BBStream{
 			if( _position>_length ) _length=_position;
 			return count;
 		}catch( IOException ex ){
+			System.err.println( "[Cerberus] Error writing to file stream: "+ex.getMessage() );
 		}
 		return 0;
 	}

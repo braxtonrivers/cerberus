@@ -51,6 +51,7 @@ class BBFileStream : BBStream{
 			_stream.Seek( position,SeekOrigin.Begin );
 			_position=_stream.Position;
 		}catch( IOException ex ){
+			System.Console.Error.WriteLine( "[Cerberus] Error seeking in file stream: "+ex.Message );
 		}
 		return (int)_position;
 	}
@@ -63,6 +64,7 @@ class BBFileStream : BBStream{
 			_position+=n;
 			return n;
 		}catch( IOException ex ){
+			System.Console.Error.WriteLine( "[Cerberus] Error reading from file stream: "+ex.Message );
 		}
 		return 0;
 	}
@@ -76,6 +78,7 @@ class BBFileStream : BBStream{
 			if( _position>_length ) _length=_position;
 			return count;
 		}catch( IOException ex ){
+			System.Console.Error.WriteLine( "[Cerberus] Error writing to file stream: "+ex.Message );
 		}
 		return 0;
 	}

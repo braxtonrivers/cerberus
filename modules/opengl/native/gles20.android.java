@@ -28,12 +28,14 @@ class bb_opengl_gles20{
 			Class[] p=new Class[]{ Integer.TYPE,Integer.TYPE,Integer.TYPE,Integer.TYPE };
 			drawElements=c.getMethod( "glDrawElements",p );
 		}catch( NoSuchMethodException ex ){
+			System.err.println( "[Cerberus] glDrawElements method not found: "+ex.getMessage() );
 		}
 
 		try{
 			Class[] p=new Class[]{ Integer.TYPE,Integer.TYPE,Integer.TYPE,Boolean.TYPE,Integer.TYPE,Integer.TYPE };
 			vertexAttribPointer=c.getMethod( "glVertexAttribPointer",p );
 		}catch( NoSuchMethodException ex ){
+			System.err.println( "[Cerberus] glVertexAttribPointer method not found: "+ex.getMessage() );
 		}
 		
 		try{
@@ -42,6 +44,7 @@ class bb_opengl_gles20{
 			sizeBuf=IntBuffer.allocate( 1 );
 			typeBuf=IntBuffer.allocate( 1 );
 		}catch( NoSuchMethodException ex ){
+			System.err.println( "[Cerberus] glGetActiveUniform method not found: "+ex.getMessage() );
 		}
 	}
 
@@ -196,6 +199,7 @@ class bb_opengl_gles20{
 		try{
 			drawElements.invoke( null,args4 );
 		}catch( Exception ex ){
+			System.err.println( "[Cerberus] Error invoking glDrawElements: "+ex.getMessage() );
 		}
 	}
 	
@@ -229,6 +233,7 @@ class bb_opengl_gles20{
 				tmp[2]=typeBuf.get( 0 );
 				
 			}catch( Exception ex ){
+				System.err.println( "[Cerberus] Error invoking glGetActiveUniform: "+ex.getMessage() );
 			}
 		}
 		
@@ -421,6 +426,7 @@ class bb_opengl_gles20{
 		try{
 			vertexAttribPointer.invoke( null,args6 );
 		}catch( Exception ex ){
+			System.err.println( "[Cerberus] Error invoking glVertexAttribPointer: "+ex.getMessage() );
 		}
 	}
 }

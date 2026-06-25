@@ -45,6 +45,7 @@ class BBSocket{
 			_input=_stream.getInputStream();
 			_output=_stream.getOutputStream();
 		}catch( IOException ex ){
+			System.err.println( "[Cerberus] Error initializing socket streams: "+ex.getMessage() );
 		}			
 	}
 	
@@ -64,7 +65,9 @@ class BBSocket{
 				return true;
 			}
 		}catch( IOException ex ){
+			System.err.println( "[Cerberus] Error opening socket: "+ex.getMessage() );
 		}catch( SecurityException ex ){
+			System.err.println( "[Cerberus] Security error opening socket: "+ex.getMessage() );
 		}
 		return false;
 	}
@@ -86,6 +89,7 @@ class BBSocket{
 				return true;
 			}
 		}catch( IOException ex ){
+			System.err.println( "[Cerberus] Error binding socket: "+ex.getMessage() );
 		}
 		return false;
 	}
@@ -103,6 +107,7 @@ class BBSocket{
 				return true;
 			}
 		}catch( IOException ex ){
+			System.err.println( "[Cerberus] Error connecting socket: "+ex.getMessage() );
 		}
 		return false;
 	}
@@ -116,6 +121,7 @@ class BBSocket{
 			_accepted=_server.accept();
 			if( _accepted!=null ) return true;
 		}catch( IOException ex ){
+			System.err.println( "[Cerberus] Error accepting connection: "+ex.getMessage() );
 		}
 		return false;
 	}
@@ -138,6 +144,7 @@ class BBSocket{
 				return count;
 			}
 		}catch( IOException ex ){
+			System.err.println( "[Cerberus] Error sending data: "+ex.getMessage() );
 		}
 		return 0;
 	}
@@ -153,6 +160,7 @@ class BBSocket{
 				return count;
 			}
 		}catch( IOException ex ){
+			System.err.println( "[Cerberus] Error sending data to address: "+ex.getMessage() );
 		}
 		return 0;
 	}
@@ -172,6 +180,7 @@ class BBSocket{
 //				return p.getLength();
 			}
 		}catch( IOException ex ){
+			System.err.println( "[Cerberus] Error receiving data: "+ex.getMessage() );
 		}
 		return 0;
 	}
@@ -189,6 +198,7 @@ class BBSocket{
 //				return p.getLength();
 			}
 		}catch( IOException ex ){
+			System.err.println( "[Cerberus] Error receiving data from address: "+ex.getMessage() );
 		}
 		return 0;
 	}

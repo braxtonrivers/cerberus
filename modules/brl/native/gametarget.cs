@@ -194,6 +194,7 @@ public class BBGame{
 		try{
 			return new FileStream( PathToFilePath( path ),mode );
 		}catch( Exception ex ){
+			System.Console.Error.WriteLine( "[Cerberus] Error opening file '"+path+"': "+ex.Message );
 		}
 		return null;
 	}

@@ -24,6 +24,7 @@ public:
     	
     }catch(...){
     
+		fprintf( stderr, "[Cerberus] Fatal error: uncaught exception during initialization\n" );
 		exit( -1 );
     }
     

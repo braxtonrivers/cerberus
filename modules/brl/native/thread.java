@@ -30,6 +30,7 @@ class BBThread implements Runnable{
 			try{
 				_thread.join();
 			}catch( InterruptedException ex ){
+				Thread.currentThread().interrupt();
 			}
 		}
 	}
