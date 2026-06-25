@@ -96,7 +96,11 @@ Class CTranslator Extends Translator
 	
 	'***** Declarations *****
 	
-	Method TransGlobal$( decl:GlobalDecl ) Abstract
+	Method TransStatic$( decl:Decl ) Abstract
+	
+	Method TransGlobal$( decl:GlobalDecl )
+		Return TransStatic( decl )
+	End
 	
 	Method TransField$( decl:FieldDecl,lhs:Expr ) Abstract
 	
@@ -106,7 +110,30 @@ Class CTranslator Extends Translator
 	
 	'***** Expressions *****
 	
+	Method TransArgs$( args:Expr[] )
+		Local t$
+		For Local arg:=Eachin args
+			If t t+=","
+			t+=arg.Trans()
+		Next
+		Return Bra(t)
+	End
+	
 	Method TransIntrinsicExpr$( decl:Decl,expr:Expr,args:Expr[] ) Abstract
+	
+	Method TransConstExpr$( expr:ConstExpr )
+		Return TransValue( expr.exprType,expr.value )
+	End
+	
+	Method TransSelfExpr$( expr:SelfExpr )
+		Return "this"
+	End
+	
+	Method TransUnaryExpr$( expr:UnaryExpr )
+		Local pri=ExprPri( expr )
+		Local t_expr$=TransSubExpr( expr.expr,pri )
+		Return TransUnaryOp( expr.op )+t_expr
+	End
 
 	Method BeginLocalScope()
 		mungedScopes.Set "$",New StringSet

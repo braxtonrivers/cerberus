@@ -39,15 +39,6 @@ Class AsTranslator Extends CTranslator
 		Return decl.munged+":"+TransType( decl.type )
 	End
 	
-	Method TransArgs$( args:Expr[] )
-		Local t$
-		For Local arg:=Eachin args
-			If t t+=","
-			t+=arg.Trans()
-		Next
-		Return Bra(t)
-	End
-	
 	'***** Utility *****
 
 	Method TransLocalDecl$( munged$,init:Expr )
@@ -81,10 +72,6 @@ Class AsTranslator Extends CTranslator
 		InternalErr
 	End
 
-	Method TransGlobal$( decl:GlobalDecl )
-		Return TransStatic( decl )
-	End
-	
 	Method TransField$( decl:FieldDecl,lhs:Expr )
 '		Local t_lhs$="this"
 		If lhs
@@ -114,10 +101,6 @@ Class AsTranslator Extends CTranslator
 	
 	'***** Expressions *****
 
-	Method TransConstExpr$( expr:ConstExpr )
-		Return TransValue( expr.exprType,expr.value )
-	End
-
 	Method TransNewObjectExpr$( expr:NewObjectExpr )
 		Local t$="(new "+expr.classDecl.munged+")"
 		If expr.ctor t+="."+expr.ctor.munged+TransArgs( expr.args )
@@ -133,10 +116,6 @@ Class AsTranslator Extends CTranslator
 		If ObjectType( ty ) Return "new_object_array("+texpr+")"
 		If ArrayType( ty ) Return "new_array_array("+texpr+")"
 		InternalErr
-	End
-	
-	Method TransSelfExpr$( expr:SelfExpr )
-		Return "this"
 	End
 	
 	Method TransCastExpr$( expr:CastExpr )
@@ -172,12 +151,6 @@ Class AsTranslator Extends CTranslator
 			Endif
 		Endif
 		Err "AS translator can't convert "+src.ToString()+" to "+dst.ToString()
-	End
-	
-	Method TransUnaryExpr$( expr:UnaryExpr )
-		Local pri=ExprPri( expr )
-		Local t_expr$=TransSubExpr( expr.expr,pri )
-		Return TransUnaryOp( expr.op )+t_expr
 	End
 	
 	Method TransBinaryExpr$( expr:BinaryExpr )
