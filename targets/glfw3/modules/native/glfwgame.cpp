@@ -294,7 +294,11 @@ void BBGlfwGame::OpenUrl( String url ){
 		CFRelease( cfurl );
 	}
 #elif __linux
-	system( ( String( "xdg-open \"" )+url+"\"" ).ToCString<char>() );
+	pid_t pid=fork();
+	if( pid==0 ){
+		execlp( "xdg-open","xdg-open",url.ToCString<char>(),(char*)0 );
+		_exit(1);
+	}
 #endif
 }
 
